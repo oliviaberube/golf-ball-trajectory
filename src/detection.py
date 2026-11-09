@@ -2,8 +2,14 @@ import cv2
 import numpy as np
 
 # Color range for the golf ball used
-LOWER = np.array([163, 100, 100])
-UPPER = np.array([179, 255, 255])
+
+# Pink ball
+# LOWER = np.array([163, 100, 100])
+# UPPER = np.array([179, 255, 255])
+
+# Orange ball
+LOWER = np.array([0, 120, 120])
+UPPER = np.array([12, 255, 255])
 
 
 def detect_ball(frame):

@@ -4,7 +4,7 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>5112db2a-5e6e-4d89-837a-77e2e489ce63</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>ProjetGolf.py</StartupFile>
+    <StartupFile>local_test\test_code.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
@@ -28,6 +28,12 @@
     <Compile Include="ProjetGolf.py" />
     <Compile Include="src\detection.py" />
     <Compile Include="src\init.py">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="src\speed_calculation.py">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="src\trajectory_calculation.py">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="src\video.py" />

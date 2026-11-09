@@ -18,7 +18,7 @@ def main():
     
     read,frame = video.read()
 
-    origin = False
+    origin = None
     
     positions = []
     frame_index = 0 
@@ -31,11 +31,8 @@ def main():
 
             x_p, y_p, radius_p = result
 
-            if origin != True:
-                x0_p = x_p
-                y0_p = y_p
-                radius0_p = radius_p
-                origin = True
+            if origin is None:
+                origin= (x_p ,y_p, radius_p)
 
         
         outside_frame = (
@@ -51,8 +48,9 @@ def main():
 
         x, y = convert_pos(
             x_p, y_p, 
-            x0_p, y0_p, 
-            radius0_p )
+            *origin 
+            )
+
         positions.append((frame_index, x, y))
 
         frame_index += 1
