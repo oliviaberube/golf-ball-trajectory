@@ -12,6 +12,9 @@
     <Name>ProjetGolf</Name>
     <RootNamespace>ProjetGolf</RootNamespace>
     <TestFramework>unittest</TestFramework>
+    <UnitTestPattern>test*.py</UnitTestPattern>
+    <UnitTestRootDirectory>.</UnitTestRootDirectory>
+    <IsWindowsApplication>False</IsWindowsApplication>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <DebugSymbols>true</DebugSymbols>
@@ -27,13 +30,19 @@
     </Compile>
     <Compile Include="ProjetGolf.py" />
     <Compile Include="src\detection.py" />
-    <Compile Include="src\init.py">
+    <Compile Include="src\__init__.py">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="src\speed_calculation.py">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="src\trajectory_calculation.py">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="src\ui\main_window.py">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="src\ui\__init__.py">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="src\video.py" />
@@ -46,6 +55,7 @@
   <ItemGroup>
     <Folder Include="local_test\" />
     <Folder Include="src\" />
+    <Folder Include="src\ui\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in

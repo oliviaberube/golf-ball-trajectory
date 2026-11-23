@@ -27,11 +27,8 @@ def open_video(path):
 
     video = cv2.VideoCapture(path)
 
-    if (video.isOpened()):
-        print("Video ouverte avec succès")
-    else:
-        print("Erreur lors de l'ouverture de la vidéo")
-        return None
+    if not video.isOpened():
+        raise ValueError("Erreur lors de l'ouverture de la vidéo")
 
     fps, frame_count, height, width = get_video_info(video)
 
