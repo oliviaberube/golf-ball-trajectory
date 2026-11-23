@@ -12,10 +12,10 @@ Video processing is done in Python using OpenCV
 ## Features 
 
 - [x] Video import
-- [ ] Golf ball detection
-- [ ] Trajectory estimation
-- [ ] Speed estimation
-- [ ] GUI for results
+- [x] Golf ball detection
+- [o] Trajectory estimation
+- [x] Speed estimation
+- [o] GUI for results
 
 ## Video requirements 
 
@@ -51,9 +51,9 @@ python ProjetGolf.py
 
  
 ## Status
-[14/10/2026] : In progress
+[22/11/2026] : In progress
 
-Current work: ball detection
+Current work: GUI, trajectory calculation
 
 ## Author
 Olivia Bérubé
