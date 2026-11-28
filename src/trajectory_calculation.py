@@ -1,67 +1,45 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def predict_trajectory(positions, fps, t_max = 60):
+
+
+def predict_trajectory(positions, fps, t_max = 1000):
 
    
     index,x_data,y_data = np.asarray(positions, dtype=float).T
 
-    y_data = -y_data
-    y0 = y_data[0]
-
     t = (index - index[0])/fps
     dt = 1/fps
-        
-    coeff_x = np.polyfit(t,x_data,deg =1)
-    coeff_y = np.polyfit(t,y_data,deg=2)
 
-    px = np.poly1d(coeff_x)
-    py = np.poly1d(coeff_y)
+    y0 = y_data[0]
+
+    gravity = 9810
+
+    vx0,_ = np.polyfit(t[1:] , x_data[1:], 1)
+    vy0_first,_ = np.polyfit(t[1:] , y_data[1:] + 0.5*gravity*t[1:]**2, 1)
+    vy0_last = vy0_first - gravity * t[-1]
+
+    y =0
+    t_current = t[-1]+ dt
+
+    predicted_pos = list(zip(t, x_data,y_data))
+
+    while t_current <= t_max:
+        elapsed_t = t_current - t[-1]
+
+        x = x_data[-1] + vx0*elapsed_t
+        y = y_data[-1] + vy0_last*elapsed_t - 0.5*gravity*elapsed_t**2
 
 
-    t_current = t[-1]
-    t_pred, x_pred, y_pred = [],[],[]
+        predicted_pos.append((t_current, x,y))
 
-    while t_current < t_max :
-        t_current += dt
-
-        y_current = py(t_current)
-
-        if y_current <= y0:
+        if y <= positions[0][2]:
             break
 
-        t_pred.append(t_current)
-        x_pred.append(px(t_current))
-        y_pred.append(y_current)
+        t_current += dt
 
-    # if t_max:  msg indicating 
-       
-
-    t_tot = np.concatenate([t, t_pred])
-    x_tot = np.concatenate([x_data, x_pred])
-    y_tot = np.concatenate([y_data, y_pred])
-
-    total_trajectory = np.column_stack([t_tot, x_tot, y_tot])
-
-    return total_trajectory 
+ 
+    return np.asarray(predicted_pos, dtype=float)
 
 
-def plot_trajectory(trajectory,invert_y = True):
-    t, x, y = trajectory.T
-
-    if invert_y:
-        y = -y
-
-    plt.figure(figsize = (10,5))
-    plt.plot(x, y, 'o', color= 'tab:blue')
-
-    plt.xlabel('x (mm)')
-    plt.ylabel('y (mm)')
-    plt.title('Trajectoire de la balle de golf')
-
-    # if invert_y:
-    #     plt.gca().invert_yaxis()
-   # plt.legend()
-    plt.grid(True, alpha =0.3)
-    plt.show()
 

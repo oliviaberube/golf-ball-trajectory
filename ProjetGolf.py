@@ -4,7 +4,7 @@ from itertools import count
 from src.detection import detect_ball, convert_pos, detect_movement
 from src.video import get_video_info, select_video, open_video
 from src.speed_calculation import calculate_initial_speed
-from src.trajectory_calculation import predict_trajectory, plot_trajectory
+from src.trajectory_calculation import predict_trajectory
 from src.ui.main_window import *
 
 def main():
@@ -27,7 +27,7 @@ def analyse_video(path):
     useful_pos = []
 
     if video is None:
-        raise ValueError("Impossible d'ouvrir la vidéo")
+        raise ValueError("Impossible d'ouvrir la vidÃ©o")
 
     try: 
         fps, frame_count, height, width = get_video_info(video)
@@ -43,28 +43,40 @@ def analyse_video(path):
             result = detect_ball(frame)
 
             if result is None:
-                break
-            else:
                 if reference is not None:
-                    _,origin = reference
-                    x_p, y_p, radius_p = result
-                    x, y = convert_pos(x_p,y_p,*origin)
-                    
-                    if detect_movement([(frame_index,x,y)]) is not None:
-                        break
+                    start = frame_index - step
+                break
 
-                reference = (frame_index, result)
+            
+            if reference is None:
+                reference = result
+
+            else:
+                x_p, y_p,_ = result
+                x_i, y_i,_ = reference
+
+                pos_px = [frame_index, x_p - x_i, y_p - y_i]
+                    
+                if detect_movement([pos_px], 45) is not None:
+                    start = frame_index - step
+                    break
+
 
             if not all(video.grab() for _ in range(step -1)):
                 break
            
         if reference is None:
-            raise ValueError("Aucune balle détectée")
+            raise ValueError("Aucune balle dÃ©tectÃ©e")
 
-        start, origin = reference
+        if start is None:
+            raise ValueError("Aucun mouvement dÃ©tectÃ©")
+
+        x_i, y_i, _ = reference
+        previous = None
+        origin = None
 
         if not video.set(cv2.CAP_PROP_POS_FRAMES, start):
-            raise ValueError("Impossible de reporsitionner la vidéo")
+            raise ValueError("Impossible de reporsitionner la vidÃ©o")
            
         
         for frame_index in count(start):
@@ -82,9 +94,6 @@ def analyse_video(path):
       
             x_p, y_p, radius_p = result
 
-            if origin is None:
-                origin = (x_p, y_p, radius_p)
-
             if (
                 x_p + radius_p >= width  
                 or x_p - radius_p <= 0      
@@ -92,21 +101,28 @@ def analyse_video(path):
                 or y_p - radius_p <= 0 
                 ):
                 break
+
+            if origin is None:
+                pos_px = (frame_index, x_p-x_i, y_p-y_i)
+
+                if detect_movement([pos_px], 45) is None:
+                    previous = (frame_index, result)
+                    continue
+
+                if previous is None or previous[0] != frame_index -1:
+                    raise ValueError("Balle introuvable avant le mouvement")
+
+                previous_frame, origin = previous
+                useful_pos.append((previous_frame, 0.0, 0.0))
            
             x, y = convert_pos(x_p, y_p, *origin)
-            pos = (frame_index,x,y)
-
-            if useful_pos or detect_movement([pos], min_dist =1) is not None:
-                useful_pos.append((frame_index, x, y))
-
+            useful_pos.append((frame_index, x, y))
 
     finally:
         video.release()
 
-
-
     if not useful_pos:
-        raise ValueError("Aucun mouvement détecté")
+        raise ValueError("Aucun mouvement dï¿½tectï¿½")
 
     if len(useful_pos) < 3:
         raise ValueError("Pas assez de positions pour calculer la trajectoire")
@@ -116,8 +132,7 @@ def analyse_video(path):
     trajectory = predict_trajectory(useful_pos, fps)
     distance = trajectory[-1,1]/914.4
 
-    
-
+   
 
     return initial_speed, distance, trajectory
 

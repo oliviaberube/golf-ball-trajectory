@@ -9,9 +9,6 @@ def instantaneous_speed(pos1, pos2, fps):
 
     dt = (frame2 - frame1)/fps
 
-
-    #error if dt <= 0
-
     speed = np.sqrt(dx**2 + dy**2)/dt
 
 
@@ -20,20 +17,19 @@ def instantaneous_speed(pos1, pos2, fps):
 
 def calculate_initial_speed(positions, fps):
 
-    # if len(positions) <= 3:
-    #    raise ValueError("Au moins 6 positions sont nécéssaires")
+    index,x_data,y_data = np.asarray(positions[1:], dtype=float).T
 
-    speeds = []
-    
-    for i in range(2):
+    t = (index - index[0])/fps
 
-        speed = instantaneous_speed(positions[i], positions[i+1], fps)
-        
-        speeds.append(speed)
-
-    v0 = np.mean(speeds)
-
-    v0_kmh = v0 * 0.0036  
+    gravity = 9810
 
 
+    vx0,_ = np.polyfit(t,x_data,1)
+    vy0,_ = np.polyfit(t,y_data + 0.5*gravity*t**2,1)
+
+    v0 = np.hypot(vx0, vy0)
+
+    v0_kmh = v0 * 0.0036
+
+   
     return v0_kmh

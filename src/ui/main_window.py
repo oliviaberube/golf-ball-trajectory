@@ -1,7 +1,9 @@
-﻿import tkinter as tk
+import tkinter as tk
+import numpy as np
 from tkinter import filedialog, ttk
 from queue import Empty, SimpleQueue
 from threading import Thread
+from matplotlib import animation
 from matplotlib.pyplot import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
@@ -21,28 +23,43 @@ def select_video(parent = None):
 
 
 def plot(trajectory, parent = None):
-    style = ttk.Style()
 
-    _,x, y = trajectory.T 
+    t ,x, y = trajectory.T 
 
-    figure = Figure(figsize=(8,5),dpi=100,facecolor="none")
-    ax = figure.add_subplot(1, 1, 1, aspect = 1 )
+    x_m = x/1000
+    y_m = y/1000
+
+    times = np.linspace(t[0],t[-1],46)
+    x_anim = np.interp(times,t, x_m)
+    y_anim = np.interp(times, t, y_m)
 
 
-    ax.plot(x, -y)
+    figure = Figure(figsize=(7.5,3.5),dpi=100,facecolor="#f5f0e6")
+    ax = figure.add_subplot(1, 1, 1, aspect = 'auto' )
 
-    ax.set_title("Trajectoire de la balle", fontsize=20, verticalalignment='bottom')
-    ax.set_xlabel("Distance horizontale (mm)")
-    ax.set_ylabel("Hauteur (mm)")
+
+    ax.plot(x_m, y_m)
+    ax.set_title("Trajectoire de la balle", fontsize=20, verticalalignment='bottom', c = '#1e3b2f')
+    ax.set_xlabel("Distance horizontale (m)")
+    ax.set_ylabel("Hauteur (m)")
     ax.grid(alpha = 0.3)
+    ax.set_facecolor("#f5f0e6")
+
+    ball, = ax.plot([x_anim[0]], [y_anim[0]], c = "#C8B48A" , marker ='o')
+
+    def animate_func(i):
+        ball.set_data([x_anim[i]], [y_anim[i]])
 
     canvas = FigureCanvasTkAgg(figure,master = parent)
+
+    anim = animation.FuncAnimation(figure ,animate_func, frames= len(times) , interval = 50)
+
     canvas.draw()
     graph = canvas.get_tk_widget()
     graph.configure(background = "#f5f0e6")
     graph.grid(row= 3, column = 0, columnspan = 3)
 
-    return canvas
+    return canvas, anim
 
     
 
@@ -68,7 +85,8 @@ class MainWindow(ttk.Frame):
         ttk.Label(master=self, text="Analyse de la trajectoire et de la vitesse d'une balle de golf", style="title.TLabel").grid(
             row=0,
             column=1,
-            columnspan=2)
+            columnspan=2,
+            pady = (0,40))
        
 
         style.configure("button.TButton", background=beige, foreground=dark_green, relief=tk.GROOVE, font=("TkDefaultFont", 20, "bold"))
@@ -80,11 +98,22 @@ class MainWindow(ttk.Frame):
             command = self.choose_video,
             style = "button.TButton"
             )
-        self.video_button.grid(row=2, column = 0,columnspan=2, pady = 12)
+        self.video_button.grid(row=3, column = 1,columnspan=2,pady =20)
 
-        style.configure("Analysis_msg.TLabel", background = beige, foreground = dark_green, font=("TkDefaultFont", 12, "bold")) 
-        self.message = ttk.Label(self, style="Analysis_msg.TLabel", wraplength = 750)
-        self.message.grid(row=2,column =0, columnspan = 2, sticky = "w")
+        style.configure("videoInstructions.TLabel", background=beige, foreground=dark_green, font=("TkDefaultFont", 12, "bold"), anchor="center")
+        self.instructions_msg = ttk.Label(master=self,text="La vidéo sélectionnée doit être d'au moins 120 fps, résolution minimale de 720p", style = "videoInstructions.TLabel")
+        self.instructions_msg.grid(row=4,column =1, columnspan = 2,pady =12)
+  
+
+        style.configure("Analysis_msg.TLabel", background = beige, foreground = dark_green, font=("TkDefaultFont", 20, "bold")) 
+        self.message = ttk.Label(self, style="Analysis_msg.TLabel")
+        self.message.grid(row=2,column =0, columnspan = 2, sticky = "w", pady =20)
+
+        self.speed_result = ttk.Label(self, style = "Analysis_msg.TLabel")
+        self.speed_result.grid(row = 2, column = 0, columnspan=2, sticky="w", pady = (4,0))
+
+        self.distance_result = ttk.Label(self, style = "Analysis_msg.TLabel")
+        self.distance_result.grid(row = 2, column = 2, columnspan=2, sticky="w", pady = (4,0))
 
     def choose_video(self):
         path = select_video()
@@ -92,6 +121,7 @@ class MainWindow(ttk.Frame):
             return
 
         self.video_button.grid_remove()
+        self.instructions_msg.grid_remove()
 
         self.message.configure(text="Analyse en cours...")
 
@@ -121,8 +151,10 @@ class MainWindow(ttk.Frame):
             return
 
         speed,distance, trajectory = value
-        self.message.configure(
-            text = f"Vitesse initiale  : {speed:.2f} km/h\n"
-            f"Distance horizontale: {distance:.2f} verges"
-        )
-        plot(trajectory,self)
+        self.speed_result.configure(text = f"Vitesse initiale  : {speed:.2f} km/h")
+        self.distance_result.configure(text= f"Distance horizontale: {distance:.2f} verges")
+        
+
+        self.trajectory, self.animaton = plot(trajectory, self)
+
+

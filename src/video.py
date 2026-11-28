@@ -57,16 +57,16 @@ def get_video_info(video):
 def video_validate(fps, frame_count, height, width):
 
     if fps < 120:
-        return "La fréquence d'images (fps) est insuffisante"
+        raise ValueError("La fréquence d'images (fps) est insuffisante")
 
     if height < 720:
-        return "La résolution de la vidéo est trop faible"
+        raise ValueError("La résolution de la vidéo est trop faible")
 
     if frame_count <= 0:
-        return "La vidéo est trop courte"
+        raise ValueError("La vidéo est trop courte")
 
     if width <= 0:
-        return "Vidéo invalide" 
+         raise ValueError("Vidéo invalide")
 
     return None
 
