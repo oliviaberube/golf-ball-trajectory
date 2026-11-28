@@ -19,7 +19,7 @@ Video processing is done in Python using OpenCV
 
 ## Video requirements 
 
-- Minimum frame rate: 120 fps 
+- Minimum frame rate: 240 fps 
 - Minimum resolution: 720 p
 - Fixed camera, at ball height and perpendicular to the motion
 
@@ -38,7 +38,7 @@ git clone https://github.com/oliviaberube/golf-ball-trajectory.git
 - Install dependencies:
 
 ```bash 
-pip install opencv-python numpy
+pip install opencv-python numpy matplotlib
 ```
 
 ## Usage
@@ -51,9 +51,9 @@ python ProjetGolf.py
 
  
 ## Status
-[22/11/2026] : In progress
+[28/11/2026] : In progress
 
-Current work: GUI, trajectory calculation
+Current work: GUI, trajectory calculation improvement
 
 ## Author
 Olivia Bérubé
