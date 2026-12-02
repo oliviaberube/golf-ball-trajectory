@@ -11,35 +11,50 @@ def predict_trajectory(positions, fps, t_max = 1000):
     t = (index - index[0])/fps
     dt = 1/fps
 
-    y0 = y_data[0]
 
-    gravity = 9810
+    g = 9810
+    rho = 1.225e-9
+    m = 0.003
+    d = 42.67
+    cd = 0.51
+    A = np.pi*(d/2)**2
+    k = (rho*cd*A)/(2*m)
 
     vx0,_ = np.polyfit(t[1:] , x_data[1:], 1)
-    vy0_first,_ = np.polyfit(t[1:] , y_data[1:] + 0.5*gravity*t[1:]**2, 1)
-    vy0_last = vy0_first - gravity * t[-1]
+    vy0_first,_ = np.polyfit(t[1:] , y_data[1:] + 0.5*g*t[1:]**2, 1)
+    vy0_last = vy0_first - g * t[-1]
 
-    y =0
+    vx = vx0
+    vy = vy0_last
+    x = x_data[-1]
+    y = y_data[-1]
     t_current = t[-1]+ dt
 
     predicted_pos = list(zip(t, x_data,y_data))
 
     while t_current <= t_max:
-        elapsed_t = t_current - t[-1]
+        
+        v = np.hypot(vx,vy)
+        
+        ax = -k*v*vx
+        ay = -g -k*v*vy
 
-        x = x_data[-1] + vx0*elapsed_t
-        y = y_data[-1] + vy0_last*elapsed_t - 0.5*gravity*elapsed_t**2
+        x = x + vx*dt + 0.5*ax*dt**2
+        y = y + vy*dt + 0.5*ay*dt**2
+
+        vx = vx + ax*dt
+        vy = vy + ay*dt
 
 
         predicted_pos.append((t_current, x,y))
 
-        if y <= positions[0][2]:
+        if y <= y_data[1]:
             break
 
         t_current += dt
 
  
-    return np.asarray(predicted_pos, dtype=float)
+    return np.asarray(predicted_pos)
 
 
 

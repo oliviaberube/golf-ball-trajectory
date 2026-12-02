@@ -38,18 +38,20 @@ def plot(trajectory, parent = None):
     ax = figure.add_subplot(1, 1, 1, aspect = 'auto' )
 
 
-    ax.plot(x_m, y_m)
+    ax.plot(x_m, y_m, c = "#1e3b2f")
     ax.set_title("Trajectoire de la balle", fontsize=20, verticalalignment='bottom', c = '#1e3b2f')
     ax.set_xlabel("Distance horizontale (m)")
     ax.set_ylabel("Hauteur (m)")
     ax.grid(alpha = 0.3)
     ax.set_facecolor("#f5f0e6")
+    
 
     ball, = ax.plot([x_anim[0]], [y_anim[0]], c = "#C8B48A" , marker ='o')
 
     def animate_func(i):
         ball.set_data([x_anim[i]], [y_anim[i]])
 
+    figure.tight_layout()
     canvas = FigureCanvasTkAgg(figure,master = parent)
 
     anim = animation.FuncAnimation(figure ,animate_func, frames= len(times) , interval = 50)
@@ -57,7 +59,7 @@ def plot(trajectory, parent = None):
     canvas.draw()
     graph = canvas.get_tk_widget()
     graph.configure(background = "#f5f0e6")
-    graph.grid(row= 3, column = 0, columnspan = 3)
+    graph.grid(row= 3, column = 0, columnspan = 3, pady = (10,20))
 
     return canvas, anim
 
@@ -115,6 +117,14 @@ class MainWindow(ttk.Frame):
         self.distance_result = ttk.Label(self, style = "Analysis_msg.TLabel")
         self.distance_result.grid(row = 2, column = 2, columnspan=2, sticky="w", pady = (4,0))
 
+
+        self.reset_button = ttk.Button(
+            self,
+            text = "Analyser une autre vidéo",
+            command = self.restart,
+            style = "button.TButton"
+            )
+
     def choose_video(self):
         path = select_video()
         if not path:
@@ -155,6 +165,21 @@ class MainWindow(ttk.Frame):
         self.distance_result.configure(text= f"Distance horizontale: {distance:.2f} verges")
         
 
-        self.trajectory, self.animaton = plot(trajectory, self)
+        self.trajectory, self.animation = plot(trajectory, self)
+
+        self.reset_button.grid(row=4, column = 1,columnspan=2,pady =20)
 
 
+        
+    def restart(self):
+        if self.animation.event_source is not None:
+            self.animation.event_source.stop()
+        self.trajectory.get_tk_widget().destroy()
+
+        self.speed_result.configure(text="")
+        self.distance_result.configure(text="")
+        self.message.configure(text="")
+
+        self.reset_button.grid_remove()
+        self.video_button.grid()
+        self.instructions_msg.grid()
