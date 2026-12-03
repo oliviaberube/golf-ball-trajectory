@@ -11,7 +11,7 @@ def main():
     root = tk.Tk()
     root.title("Analyse Golf")
     root.config(bg="#f5f0e6")
-    root.geometry("1200x800")
+    root.geometry("600x600")
 
     window = MainWindow(root,analyse_video)
     window.grid(row =0, column =0, sticky = "nsew")
