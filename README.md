@@ -13,9 +13,9 @@ Video processing is done in Python using OpenCV
 
 - [x] Video import
 - [x] Golf ball detection
-- [o] Trajectory estimation
+- [x] Trajectory estimation
 - [x] Speed estimation
-- [o] GUI for results
+- [x] GUI for results
 
 ## Video requirements 
 
@@ -38,7 +38,7 @@ git clone https://github.com/oliviaberube/golf-ball-trajectory.git
 - Install dependencies:
 
 ```bash 
-pip install opencv-python numpy matplotlib
+pip install opencv-python numpy matplotlib customtkinter
 ```
 
 ## Usage
