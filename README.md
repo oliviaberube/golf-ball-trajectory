@@ -9,6 +9,8 @@ This project aims to use a high-speed video to detect a golf ball and calculate 
 
 Video processing is done in Python using OpenCV
 
+Curently, it is created to detect an orange golf ball of mass 0.003 kg.
+
 ## Features 
 
 - [x] Video import
@@ -51,7 +53,7 @@ python ProjetGolf.py
 
  
 ## Status
-[28/11/2026] : In progress
+[04/12/2026] : Almost done, testing and minor improvements
 
 Current work: GUI, trajectory calculation improvement
 
