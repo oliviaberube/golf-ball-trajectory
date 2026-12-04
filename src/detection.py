@@ -25,17 +25,28 @@ def detect_ball(frame):
         cv2.RETR_EXTERNAL,
         cv2.CHAIN_APPROX_SIMPLE)
 
-    if not contours:
-        return None
+    contours = sorted(contours, key=cv2.contourArea, reverse = True)
 
-    ball = max(contours, key=cv2.contourArea)
-    (x, y), radius = cv2.minEnclosingCircle(ball)
+    for ball in contours:
 
-    if 2*radius < MIN_DIAMETER:
-        return None
+        (x, y), radius = cv2.minEnclosingCircle(ball)
+        if 2*radius < MIN_DIAMETER:
+            continue
 
+        area = cv2.contourArea(ball)
+        circle_area = np.pi * radius**2
+        
+        if circle_area == 0:
+            continue
 
-    return x, y, radius
+        fill_ratio = area/circle_area
+
+        if fill_ratio < 0.5:
+            continue
+
+        return x, y, radius
+
+    return None
 
 
 

@@ -6,15 +6,21 @@ from src.video import get_video_info, select_video, open_video
 from src.speed_calculation import calculate_initial_speed
 from src.trajectory_calculation import predict_trajectory
 from src.ui.main_window import *
+import ctypes
 
 def main():
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        pass
+
     root = tk.Tk()
     root.title("Analyse Golf")
     root.config(bg="#f5f0e6")
-    root.geometry("600x600")
+    root.geometry("1400x1100")
 
     window = MainWindow(root,analyse_video)
-    window.grid(row =0, column =0, sticky = "nsew")
+    window.pack(fill="both", expand=True)
 
     root.mainloop()
 

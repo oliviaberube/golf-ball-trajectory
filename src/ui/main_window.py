@@ -1,5 +1,6 @@
 from re import S
 import tkinter as tk
+from cv2 import NONE_POLISHER
 import numpy as np
 from tkinter import filedialog, ttk
 import customtkinter as ctk
@@ -17,9 +18,12 @@ DARK_GREEN = "#1e3b2f"
 FONT_FAMILY = "ARIAL"
 
 TITLE_FONT = (FONT_FAMILY, 40, "bold")
+SUBTITLE_FONT = (FONT_FAMILY, 15)
 BUTTON_FONT = (FONT_FAMILY, 20, "bold")
 INSTRCUTIONS_FONT = (FONT_FAMILY, 15)
 INSTRUCTIONS_TITLE_FONT = (FONT_FAMILY, 20, "bold")
+ANALYSIS_MSG_FONT = (FONT_FAMILY, 30, "bold")
+PLOT_FONT = (FONT_FAMILY, 20, "bold")
 
 BUTTON_STYLE = {
     "corner_radius" : 15,
@@ -33,12 +37,13 @@ BUTTON_STYLE = {
     }
 
 TITLE_STYLE = {
-    "bg_color" : BEIGE,
-    "fg_color" : DARK_GREEN,
     "text_color" : WHITE,
     "font" : TITLE_FONT,
-    "width" : 300,
-    "height" : 100
+    }
+
+SUBTITLE_TITLE = {
+    "text_color" : BROWN,
+    "font" : SUBTITLE_FONT,
     }
 
 INSTRUCTIONS_STYLE = {
@@ -75,21 +80,30 @@ def plot(trajectory, parent = None):
     y_anim = np.interp(times, t, y_m)
 
 
-    figure = Figure(figsize=(7.5,3.5),dpi=100,facecolor= WHITE)
+    figure = Figure(figsize=(10.5,3.5),dpi=100,facecolor= WHITE)
     ax = figure.add_subplot(1, 1, 1, aspect = 'auto' )
 
 
-    ax.plot(x_m, y_m, c = DARK_GREEN)
+    ax.plot(x_m, y_m, c = DARK_GREEN, linewidth =2.5)
     ax.set_title("Trajectoire de la balle", 
-                 fontfamily = FONT_FAMILY, fontsize=20, 
-                 verticalalignment='bottom', c = DARK_GREEN)
+                 font = FONT_FAMILY,  fontweight = "bold",
+                 fontsize = 20, c = DARK_GREEN,
+                 verticalalignment='bottom', pad = 15)
     ax.set_xlabel("Distance horizontale (m)")
+    ax.xaxis.label.set_color(DARK_GREEN)
+
     ax.set_ylabel("Hauteur (m)")
+    ax.yaxis.label.set_color(DARK_GREEN)
+
+    ax.spines["top"].set_visible("False")
+    ax.spines["right"].set_visible("False")
+
     ax.grid(alpha = 0.3)
+    ax.set_axisbelow(True)
     ax.set_facecolor(WHITE)
     
 
-    ball, = ax.plot([x_anim[0]], [y_anim[0]], c = BROWN , marker ='o')
+    ball, = ax.plot([x_anim[0]], [y_anim[0]], c = BROWN , marker ='o', markersize = 8)
 
     def animate_func(i):
         ball.set_data([x_anim[i]], [y_anim[i]])
@@ -97,7 +111,7 @@ def plot(trajectory, parent = None):
     figure.tight_layout()
     canvas = FigureCanvasTkAgg(figure,master = parent)
 
-    anim = animation.FuncAnimation(figure ,animate_func, frames= len(times) , interval = 50)
+    anim = animation.FuncAnimation(figure ,animate_func, frames= len(times) , interval = 100)
 
     canvas.draw()
     graph = canvas.get_tk_widget()
@@ -119,18 +133,19 @@ class MainWindow(ttk.Frame):
 
         self.analyse_video = analyse_video
         self.resultats = SimpleQueue()
+        self.animation = None
+        self.trajectory = None
 
         style = ttk.Style(self)
         style.theme_use("clam")
         style.configure("golf.TFrame", background = BEIGE)
         self.configure(style="golf.TFrame")
 
-        style.configure("title.TLabel", background = BEIGE, foreground = DARK_GREEN, font = TITLE_FONT, anchor="center")
-        ctk.CTkLabel(master=self, text="Analyse d'une balle de golf", **TITLE_STYLE).grid(
-            row=0,
-            column=0,
-            columnspan=4,
-            pady = (0,30),
+        self.title_frame = ctk.CTkFrame(self, fg_color = DARK_GREEN)
+        ctk.CTkLabel(self.title_frame, text="Analyse de trajectoire de golf", **TITLE_STYLE).pack(pady = (10,0))
+        ctk.CTkLabel(self.title_frame, text="Mesure de la vitesse et de la trajectoire par analyse vidéo", **SUBTITLE_TITLE).pack(pady = 10)
+        self.title_frame.grid(row=0, column=0, columnspan=4,
+            pady = (0,60),
             sticky="ew")
        
 
@@ -158,36 +173,74 @@ class MainWindow(ttk.Frame):
         self.instructions_frame.grid(row=3,column =1, columnspan = 2,pady =12, sticky = "ew")
 
 
-  
-        style.configure("Analysis_msg.TLabel", background = BEIGE, foreground = DARK_GREEN, font=("TkDefaultFont", 20, "bold")) 
-        self.message = ttk.Label(self, style="Analysis_msg.TLabel")
-        self.message.grid(row=2,column =0, columnspan = 2, sticky = "w", pady =20)
+        self.analysis_msg = ctk.CTkLabel(self, bg_color = BEIGE, text_color = DARK_GREEN, font = ANALYSIS_MSG_FONT) 
 
 
         self.speed_frame = ctk.CTkFrame(self, corner_radius = 15, fg_color = WHITE, bg_color = BEIGE)
-        self.speed_title = ctk.CTkLabel(self.speed_frame,
-                                        text = "Vitesse initiale",
-                                        text_color = DARK_GREEN,
-                                        font = ("Arial", 15, "bold"))
-        self.speed_title.pack(padx=20,pady=(15,0))
+        self.speed_title = ctk.CTkLabel(self.speed_frame, text = "Vitesse initiale",
+                                        text_color = DARK_GREEN, font = ("Arial", 15, "bold"))
+        self.speed_title.pack(padx=20,pady=(15,15))
         self.speed_result = ctk.CTkLabel(self.speed_frame,
                                         text = "",
                                         text_color = DARK_GREEN,
-                                        font = ("Arial", 30, "bold"))
-        self.speed_result.pack(padx=20, pady=(0,15))
+                                        font = ("Arial", 35, "bold"))
+        self.speed_result.pack(padx=20, pady=0)
+        self.speed_unit = ctk.CTkLabel(self.speed_frame,
+                                       text = "km/h", text_color = DARK_GREEN, font = ("Arial", 15, "bold"))
+        self.speed_unit.pack(padx=20, pady = (15,15))
         
+
 
         self.distance_frame = ctk.CTkFrame(self, corner_radius = 15, fg_color = WHITE, bg_color = BEIGE)
         self.distance_title = ctk.CTkLabel(self.distance_frame,
                                         text = "Distance horizontale",
                                         text_color = DARK_GREEN,
                                         font = ("Arial", 15, "bold"))
-        self.distance_title.pack(padx=20,pady=(15,0))
+        self.distance_title.pack(padx=20,pady=(15,15))
         self.distance_result = ctk.CTkLabel(self.distance_frame,
                                         text = "",
                                         text_color = DARK_GREEN,
-                                        font = ("Arial", 30, "bold"))
-        self.distance_result.pack(padx=20, pady=(0,15))
+                                        font = ("Arial", 35, "bold"))
+        self.distance_result.pack(padx=20, pady=0)
+        self.distance_unit = ctk.CTkLabel(self.distance_frame,
+                                       text = "verges", text_color = DARK_GREEN, font = ("Arial", 15, "bold"))
+        self.distance_unit.pack(padx=20, pady = (15,15))
+
+
+
+        self.maxHeight_frame = ctk.CTkFrame(self, corner_radius = 15, fg_color = WHITE, bg_color = BEIGE)
+        self.maxHeight_title = ctk.CTkLabel(self.maxHeight_frame,
+                                        text = "Hauteur maximale",
+                                        text_color = DARK_GREEN,
+                                        font = ("Arial", 15, "bold"))
+        self.maxHeight_title.pack(padx=20,pady=(15,15))
+        self.maxHeight_result = ctk.CTkLabel(self.maxHeight_frame,
+                                        text = "",
+                                        text_color = DARK_GREEN,
+                                        font = ("Arial", 35, "bold"))
+        self.maxHeight_result.pack(padx=20, pady=0)
+        self.maxHeight_unit = ctk.CTkLabel(self.maxHeight_frame,
+                                       text = "Mètres", text_color = DARK_GREEN, font = ("Arial", 15, "bold"))
+        self.maxHeight_unit.pack(padx=20, pady = (15,15))
+
+
+
+        self.launchAngle_frame = ctk.CTkFrame(self, corner_radius = 15, fg_color = WHITE, bg_color = BEIGE)
+        self.launchAngle_title = ctk.CTkLabel(self.launchAngle_frame,
+                                        text = "Angle de lancement",
+                                        text_color = DARK_GREEN,
+                                        font = ("Arial", 15, "bold"))
+        self.launchAngle_title.pack(padx=20,pady=(15,15))
+        self.launchAngle_result = ctk.CTkLabel(self.launchAngle_frame,
+                                        text = "",
+                                        text_color = DARK_GREEN,
+                                        font = ("Arial", 35, "bold"))
+        self.launchAngle_result.pack(padx=20, pady=0)
+        self.launchAngle_unit = ctk.CTkLabel(self.launchAngle_frame,
+                                       text = "Degrés", text_color = DARK_GREEN, font = ("Arial", 15, "bold"))
+        self.launchAngle_unit.pack(padx=20, pady = (15,15))
+
+
 
         self.graph_frame = ctk.CTkFrame(self, 
                                         corner_radius = 15, 
@@ -210,7 +263,8 @@ class MainWindow(ttk.Frame):
         self.video_button.grid_remove()
         self.instructions_frame.grid_remove()
 
-        self.message.configure(text="Analyse en cours...")
+        self.analysis_msg.grid(row=2,column =0, columnspan = 4, pady =20)
+        self.analysis_msg.configure(text="Analyse en cours...")
 
         Thread(target=self._analyse, args=(path,),daemon=True).start()
         self.after(50,self._verify_result)
@@ -233,19 +287,28 @@ class MainWindow(ttk.Frame):
             return
 
         if state == "erreur":
-            self.message.configure(text=f"Erreur: {value}")
-            self.video_button.grid()
+            self.analysis_msg.configure(text=f"Erreur: {value}")
+            self.reset_button.grid(row=4, column = 1,columnspan=2,pady =20)
             return
 
-        speed,distance, trajectory = value
+        speed,distance, trajectory, launch_angle = value
 
-        self.message.configure(text="")
+        max_height = np.max(trajectory[:,2])/1000
+
+        self.analysis_msg.configure(text="")
         
-        self.speed_result.configure(text = f"{speed:.2f} km/h")
-        self.speed_frame.grid(row = 2, column = 0, columnspan=2, pady = 10, padx = 10, sticky = "ew")
+        self.speed_result.configure(text = f"{speed:.2f}")
+        self.speed_frame.grid(row = 2, column = 0, columnspan=1, pady = 10, padx = 8, sticky = "ew")
 
-        self.distance_result.configure(text = f"{distance:.2f} verges")
-        self.distance_frame.grid(row = 2, column = 2, columnspan=2, pady = 10, padx = 10, sticky = "ew")
+        self.distance_result.configure(text = f"{distance:.2f}")
+        self.distance_frame.grid(row = 2, column = 1, columnspan=1, pady = 10, padx = 8, sticky = "ew")
+
+        self.maxHeight_result.configure(text = f"{max_height:.2f}")
+        self.maxHeight_frame.grid(row = 2, column =2, columnspan = 1, pady = 10, padx = 8, sticky = "ew")
+
+
+        self.launchAngle_result.configure(text = f"{launch_angle:.2f}")
+        self.launchAngle_frame.grid(row = 2, column =3, columnspan = 1, pady = 10, padx = 8, sticky = "ew")
         
         self.trajectory, self.animation = plot(trajectory, self.graph_frame)
         self.graph_frame.grid(row =3, column =0,
@@ -257,15 +320,23 @@ class MainWindow(ttk.Frame):
 
    
     def restart(self):
-        if self.animation.event_source is not None:
-            self.animation.event_source.stop()
-        self.trajectory.get_tk_widget().destroy()
+        if self.animation is not None:
+            if self.animation.event_source is not None:
+                self.animation.event_source.stop()
+            self.animation = None
+
+        if self.trajectory is not None:
+            self.trajectory.get_tk_widget().destroy()
+            self.trajectory = None
 
         self.speed_frame.grid_remove()
         self.distance_frame.grid_remove()
+        self.maxHeight_frame.grid_remove()
+        self.launchAngle_frame.grid_remove()
+
         self.graph_frame.grid_remove()
 
-        self.message.configure(text="")
+        self.analysis_msg.configure(text="")
 
         self.reset_button.grid_remove()
         self.video_button.grid()

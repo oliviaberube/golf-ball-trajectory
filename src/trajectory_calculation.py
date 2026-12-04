@@ -14,7 +14,7 @@ def predict_trajectory(positions, fps, t_max = 1000):
 
     g = 9810
     rho = 1.225e-9
-    m = 0.003
+    m = 0.003    
     d = 42.67
     cd = 0.51
     A = np.pi*(d/2)**2
