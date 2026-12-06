@@ -68,23 +68,24 @@ def select_video(parent = None):
         filetypes = filetypes)
 
 
-def plot(trajectory, parent = None):
+def plot(trajectory, n_detected, parent = None):
 
     t ,x, y = trajectory.T 
 
     x_m = x/1000
     y_m = y/1000
 
-    times = np.linspace(t[0],t[-1],46)
-    x_anim = np.interp(times,t, x_m)
-    y_anim = np.interp(times, t, y_m)
-
 
     figure = Figure(figsize=(10.5,3.5),dpi=100,facecolor= WHITE)
     ax = figure.add_subplot(1, 1, 1, aspect = 'auto' )
 
 
-    ax.plot(x_m, y_m, c = DARK_GREEN, linewidth =2.5)
+    ax.plot(x_m[n_detected -1:], y_m[n_detected-1:], c = DARK_GREEN, linewidth =2.5, label = "Trajectoire prédite")
+    
+    ax.scatter(x_m[:n_detected], y_m[:n_detected], c = BROWN, s = 35, zorder =3, label = "Positions détectées")
+
+    ax.legend()
+
     ax.set_title("Trajectoire de la balle", 
                  font = FONT_FAMILY,  fontweight = "bold",
                  fontsize = 20, c = DARK_GREEN,
@@ -103,22 +104,15 @@ def plot(trajectory, parent = None):
     ax.set_facecolor(WHITE)
     
 
-    ball, = ax.plot([x_anim[0]], [y_anim[0]], c = BROWN , marker ='o', markersize = 8)
-
-    def animate_func(i):
-        ball.set_data([x_anim[i]], [y_anim[i]])
-
     figure.tight_layout()
     canvas = FigureCanvasTkAgg(figure,master = parent)
-
-    anim = animation.FuncAnimation(figure ,animate_func, frames= len(times) , interval = 100)
 
     canvas.draw()
     graph = canvas.get_tk_widget()
     graph.configure(background = WHITE)
     graph.pack(padx=20, pady = 20)
 
-    return canvas, anim
+    return canvas
 
     
 
@@ -279,6 +273,7 @@ class MainWindow(ttk.Frame):
             self.resultats.put(("success", resultat))
 
 
+
     def _verify_result(self):
         try: 
             state, value = self. resultats.get_nowait()
@@ -291,7 +286,7 @@ class MainWindow(ttk.Frame):
             self.reset_button.grid(row=4, column = 1,columnspan=2,pady =20)
             return
 
-        speed,distance, trajectory, launch_angle = value
+        speed,distance, trajectory, launch_angle, n_detected = value
 
         max_height = np.max(trajectory[:,2])/1000
 
@@ -310,7 +305,7 @@ class MainWindow(ttk.Frame):
         self.launchAngle_result.configure(text = f"{launch_angle:.2f}")
         self.launchAngle_frame.grid(row = 2, column =3, columnspan = 1, pady = 10, padx = 8, sticky = "ew")
         
-        self.trajectory, self.animation = plot(trajectory, self.graph_frame)
+        self.trajectory = plot(trajectory, n_detected, self.graph_frame)
         self.graph_frame.grid(row =3, column =0,
                               columnspan = 4,
                               padx = 10, pady = 20,
@@ -320,11 +315,6 @@ class MainWindow(ttk.Frame):
 
    
     def restart(self):
-        if self.animation is not None:
-            if self.animation.event_source is not None:
-                self.animation.event_source.stop()
-            self.animation = None
-
         if self.trajectory is not None:
             self.trajectory.get_tk_widget().destroy()
             self.trajectory = None

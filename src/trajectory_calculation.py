@@ -1,31 +1,40 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 
 
 def predict_trajectory(positions, fps, t_max = 1000):
 
    
-    index,x_data,y_data = np.asarray(positions, dtype=float).T
+    time,x_data,y_data = np.asarray(positions, dtype=float).T
 
-    t = (index - index[0])/fps
+    t = (time - time[0])
     dt = 1/fps
-
 
     g = 9810
     rho = 1.225e-9
-    m = 0.003    
-    d = 42.67
-    cd = 0.51
+    m = 0.046 
+    d = 42.54
+    cd = 0.4
     A = np.pi*(d/2)**2
     k = (rho*cd*A)/(2*m)
 
-    vx0,_ = np.polyfit(t[1:] , x_data[1:], 1)
-    vy0_first,_ = np.polyfit(t[1:] , y_data[1:] + 0.5*g*t[1:]**2, 1)
-    vy0_last = vy0_first - g * t[-1]
+    
+    t_fit = t[1:] - t[-1]
 
-    vx = vx0
-    vy = vy0_last
+    vx0,_ = np.polyfit(t_fit , x_data[1:], 1)
+    vy0,_ = np.polyfit(t_fit , y_data[1:] + 0.5*g*t_fit**2, 1)
+
+    v = np.hypot(vx0, vy0)
+
+    ax = -k*v*vx0
+    ay = -g - k*v*vy0
+
+    vx_last,_ = np.polyfit(t_fit , x_data[1:] -0.5*ax*t_fit**2 , 1)
+    vy_last,_ = np.polyfit(t_fit , y_data[1:] - 0.5*ay*t_fit**2, 1)
+
+
+    vx = vx_last
+    vy = vy_last
     x = x_data[-1]
     y = y_data[-1]
     t_current = t[-1]+ dt
@@ -33,7 +42,7 @@ def predict_trajectory(positions, fps, t_max = 1000):
     predicted_pos = list(zip(t, x_data,y_data))
 
     while t_current <= t_max:
-        
+
         v = np.hypot(vx,vy)
         
         ax = -k*v*vx

@@ -4,12 +4,12 @@ import numpy as np
 # Color range for the golf ball used
 
 # # Pink ball
-# LOWER = np.array([163, 100, 100])
-# UPPER = np.array([179, 255, 255])
+LOWER = np.array([163, 100, 100])
+UPPER = np.array([179, 255, 255])
 
 # Orange ball
-LOWER = np.array([0, 120, 120])
-UPPER = np.array([12, 255, 255])
+# LOWER = np.array([0, 120, 120])
+# UPPER = np.array([12, 255, 255])
 
 
 MIN_DIAMETER = 35   #pixels
@@ -19,6 +19,8 @@ def detect_ball(frame):
     hsv = cv2.cvtColor(frame,cv2.COLOR_BGR2HSV)
 
     mask = cv2.inRange(hsv, LOWER, UPPER)
+    # cv2.imshow("Masque", mask)
+    # cv2.waitKey(0)
 
     contours,_ = cv2.findContours(
         mask,
@@ -46,6 +48,7 @@ def detect_ball(frame):
 
         return x, y, radius
 
+
     return None
 
 
@@ -53,7 +56,7 @@ def detect_ball(frame):
 def convert_pos(x_p, y_p, x0, y0, radius_p):
 
     diameter_p = 2*radius_p
-    diameter_m = 42.67
+    diameter_m = 42.54
 
     scale = diameter_p/diameter_m
 
@@ -67,7 +70,7 @@ def detect_movement(positions, min_dist):
 
     for index, x, y in positions:
         
-        dist = np.sqrt(x**2 + y**2)
+        dist = np.hypot(x, y)
                                                                                               
         if dist > min_dist :
             return index 

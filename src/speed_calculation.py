@@ -2,9 +2,9 @@ import numpy as np
 
 def calculate_initial_speed(positions, fps):
 
-    index,x_data,y_data = np.asarray(positions[1:], dtype=float).T
+    time,x_data,y_data = np.asarray(positions[1:], dtype=float).T
 
-    t = (index - index[0])/fps
+    t = (time - time[0])
 
     gravity = 9810
 
