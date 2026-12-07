@@ -5,11 +5,11 @@ Projet developed as part of the third-year Electrical Engineering course *ELE300
 
 ## Description
 
-This project aims to use a high-speed video to detect a golf ball and calculate its 2D trajectory and speed.
+This project aims to use a high-speed video to detect a golf ball and calculate its 2D trajectory, speed, distance in yards and launch angle.
 
 Video processing is done in Python using OpenCV
 
-Curently, it is created to detect an orange golf ball of mass 0.003 kg.
+Curently, it is created to detect a pink golf ball of mass 0.046 kg, diameter 42.54 mm. These settings can be changed in detection.py.
 
 ## Features 
 
@@ -24,6 +24,9 @@ Curently, it is created to detect an orange golf ball of mass 0.003 kg.
 - Minimum frame rate: 240 fps 
 - Minimum resolution: 720 p
 - Fixed camera, at ball height and perpendicular to the motion
+
+## Limitations
+- Trajectory modeling is not accurate because some effects (such as Magnus force) are neglected due to lack of data, like spin and 3D behavior. It could be an interesting improvement in the future.
 
 ## Technologies
 - Python
@@ -53,9 +56,7 @@ python ProjetGolf.py
 
  
 ## Status
-[04/12/2026] : Almost done, testing and minor improvements
-
-Current work: GUI, trajectory calculation improvement
+[07/12/2026] : Complete
 
 ## Author
 Olivia Bérubé
