@@ -4,7 +4,7 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>5112db2a-5e6e-4d89-837a-77e2e489ce63</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>local_test\test_code.py</StartupFile>
+    <StartupFile>ProjetGolf.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>

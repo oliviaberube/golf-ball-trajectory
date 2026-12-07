@@ -13,7 +13,7 @@ def select_video():
 
     path = fd.askopenfilename(
        title="Sélectionnez un fichier",
-       initialdir = "/" ,
+       initialdir = r"C:\Users\olivi\Documents\ProjetGolf\videos_presentation" ,
        filetypes = filetypes)
 
 

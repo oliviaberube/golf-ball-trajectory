@@ -1,12 +1,12 @@
 import cv2
 from itertools import count
-
 from src.detection import detect_ball, convert_pos, detect_movement
 from src.video import get_video_info, open_video
 from src.speed_calculation import calculate_initial_speed, calculate_launch_angle
 from src.trajectory_calculation import predict_trajectory
 from src.ui.main_window import *
 import ctypes
+
 
 def main():
     try:

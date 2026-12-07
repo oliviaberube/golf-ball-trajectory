@@ -1,26 +1,19 @@
 import cv2
 import numpy as np
 
-# Color range for the golf ball used
 
-# # Pink ball
+## Pink ball
 LOWER = np.array([163, 100, 100])
 UPPER = np.array([179, 255, 255])
 
-# Orange ball
-# LOWER = np.array([0, 120, 120])
-# UPPER = np.array([12, 255, 255])
 
-
-MIN_DIAMETER = 35   #pixels
+MIN_DIAMETER = 35   
 MAX_DIAMETER = 110
 
 def detect_ball(frame):
     hsv = cv2.cvtColor(frame,cv2.COLOR_BGR2HSV)
 
     mask = cv2.inRange(hsv, LOWER, UPPER)
-    # cv2.imshow("Masque", mask)
-    # cv2.waitKey(0)
 
     contours,_ = cv2.findContours(
         mask,

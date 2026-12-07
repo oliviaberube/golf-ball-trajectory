@@ -64,7 +64,7 @@ def select_video(parent = None):
     return filedialog.askopenfilename(
         parent = parent,
         title="Sélectionnez un fichier",
-        initialdir = "/" ,
+        initialdir = r"C:\Users\olivi\Documents\ProjetGolf\videos_presentation" ,
         filetypes = filetypes)
 
 
