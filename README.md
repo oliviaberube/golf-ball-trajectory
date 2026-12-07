@@ -54,6 +54,10 @@ Run the main program:
 python ProjetGolf.py
 ```
 
+## Test videos
+[Download sample videos from Google Drive](https://drive.google.com/drive/folders/1pk7XCvGolBSj0DJmeL9rnXAWrihU92Y2?usp=sharing)
+
+They are sorted by golf club (driver, iron 7 or sand wedge). A separate folder contains videos that the application should reject.
  
 ## Status
 [07/12/2026] : Complete
