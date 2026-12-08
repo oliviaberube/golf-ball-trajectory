@@ -58,6 +58,14 @@ python ProjetGolf.py
 [Download sample videos from Google Drive](https://drive.google.com/drive/folders/1pk7XCvGolBSj0DJmeL9rnXAWrihU92Y2?usp=sharing)
 
 They are sorted by golf club (driver, iron 7 or sand wedge). A separate folder contains videos that the application should reject.
+
+The videos were filmed using an iPhone 17 pro with the app Final Cut Camera, with a low tripod, approximately 30 cm away from the ball. The following setting were used:
+- 240 fps
+- 1080p resolution
+- Shutter speed: 1/8000s
+- ISO: 400
+- External lamp if too dark
+- Saving to external storage (USB key)
  
 ## Status
 [07/12/2026] : Complete
